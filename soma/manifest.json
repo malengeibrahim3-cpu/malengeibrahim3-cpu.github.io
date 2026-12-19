@@ -1,0 +1,15 @@
+{
+  "name": "SOMA APP",
+  "short_name": "SOMA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1e3c",
+  "theme_color": "#ffc800",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
