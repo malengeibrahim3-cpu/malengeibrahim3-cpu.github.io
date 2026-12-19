@@ -106,5 +106,29 @@ function addToCart(name,price){ cart.push(name+" - "+price+" UGX"); total+=price
 function order(){ if(cart.length==0){ alert("Please add an item first, My Boss!"); return; } let msg="Hello Frankline Shop! I want to order:%0A%0A"+cart.join("%0A")+"%0A%0ATotal: "+total.toLocaleString()+" UGX%0AMy Name:%0AMy Location:"; window.open("https://wa.me/256701265894?text="+msg,"_blank"); }
 render();
 </script>
+  <!-- CUSTOMER FORM + ASK ANYTHING -->
+<div style="background:#fff; padding:15px; border-radius:12px; margin:15px; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+  <h3 style="margin:0 0 10px;">🛒 Your Details</h3>
+  <input id="custName" type="text" placeholder="Your Name" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box;">
+  <input id="custPhone" type="tel" placeholder="Your Phone / Contact" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box;">
+  <input id="custLocation" type="text" placeholder="Your Location - e.g. Kampala, Ntinda" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box;">
+  <textarea id="custAsk" placeholder="Ask anything... e.g. Do you have size 42? How much is delivery to Mukono?" style="width:100%; padding:12px; margin-bottom:12px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box; height:70px;"></textarea>
+
+  <button onclick="sendOrder('256701265894')" style="width:100%; background:#25D366; color:#fff; border:none; padding:15px; border-radius:10px; font-weight:bold; margin-bottom:10px;">Order / Ask via 0701265894</button>
+  <button onclick="sendOrder('256745061432')" style="width:100%; background:#075E54; color:#fff; border:none; padding:15px; border-radius:10px; font-weight:bold;">Order / Ask via 0745061432</button>
+  <p style="font-size:12px; color:#666; text-align:center; margin:8px 0 0;">Fill Name, Phone, Location + your question, then tap one number.</p>
+</div>
+
+<script>
+function sendOrder(number){
+  var name = document.getElementById('custName').value;
+  var phone = document.getElementById('custPhone').value;
+  var loc = document.getElementById('custLocation').value;
+  var ask = document.getElementById('custAsk').value;
+  if(!name || !phone || !loc){ alert('Please fill Name, Phone and Location'); return; }
+  var msg = "NEW CUSTOMER%0AName: " + encodeURIComponent(name) + "%0APhone: " + encodeURIComponent(phone) + "%0ALocation: " + encodeURIComponent(loc) + "%0AQuestion / Order: " + encodeURIComponent(ask || 'No question');
+  window.open("https://wa.me/" + number + "?text=" + msg, "_blank");
+}
+</script>
 </body>
 </html>
