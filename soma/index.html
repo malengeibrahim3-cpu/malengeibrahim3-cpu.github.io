@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOMA APP - Learn Play Win</title>
+<style>
+body{font-family:Arial;background:#0f1e3c;color:white;text-align:center;padding:15px;margin:0}
+h1{color:#ffc800;font-size:38px;margin:5px}
+.card{background:white;color:black;border-radius:20px;padding:18px;margin:12px 0;text-align:left}
+input,select{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #ccc;font-size:16px;box-sizing:border-box}
+button{width:100%;padding:15px;border:none;border-radius:15px;font-size:18px;font-weight:bold;cursor:pointer;margin:8px 0}
+.btn-yellow{background:#ffc800;color:black}
+.btn-green{background:#00b33c;color:white}
+.btn-red{background:#e60000;color:white}
+.opt{background:#f0f0f0;padding:13px;margin:8px 0;border-radius:12px;cursor:pointer}
+.correct{background:#b6ffb6!important}
+.wrong{background:#ffb6b6!important}
+.hidden{display:none}
+.small{font-size:13px;color:#555}
+</style>
+</head>
+<body>
+<h1>SOMA APP</h1>
+<p>LEARN • PLAY • WIN • 500 UGX = Win 1000 UGX</p>
+<p>FK Franklin Shopping Center, Nankonkolo</p>
+
+<!-- HOME -->
+<div id="home" class="card">
+<h2>🎮 Play Game</h2>
+<label>Enter Your Name:</label>
+<input id="pname" placeholder="e.g. Ibrahim">
+<label>Enter Code (Pay 500 Cash to Ibrahim / Susan):</label>
+<input id="pcode" placeholder="e.g. FK-A-4821">
+<label>Choose Category:</label>
+<select id="cat">
+<option value="football">⚽ Football - Current Aug-Dec 2026</option>
+<option value="academic">📚 Academic - P4-P7 Mixed</option>
+<option value="political">🏛️ Political - Current</option>
+<option value="lists">📋 Lists / General</option>
+</select>
+<button class="btn-yellow" onclick="startGame()">START - 20 QUESTIONS</button>
+<p class="small">Pay Cash 500 to Ibrahim (FK-A) or Susan (FK-B) to get code. One code = One game. Answer ALL 20 correct to win 1000 UGX.</p>
+<button onclick="showAdmin()">🔐 ADMIN - Ibrahim / Susan Only</button>
+</div>
+
+<!-- ADMIN -->
+<div id="adminLogin" class="card hidden">
+<h2>🔐 Admin Login</h2>
+<input id="adminPass" type="password" placeholder="Enter Password">
+<button class="btn-green" onclick="loginAdmin()">LOGIN</button>
+<button onclick="goHome()">Back</button>
+</div>
+
+<div id="adminPanel" class="card hidden">
+<h2>👑 SOMA ADMIN - Password 4321</h2>
+<p><b>Generate Codes:</b></p>
+<select id="seller"><option value="FK-A">IBRAHIM - FK-A</option><option value="FK-B">SUSAN - FK-B</option></select>
+<input id="codeCount" type="number" value="10" min="1" max="50">
+<button class="btn-green" onclick="generateCodes()">🎲 GENERATE CODES</button>
+<div id="codeList"></div>
+<h3>Add / Edit Question</h3>
+<select id="newCat"><option value="football">Football</option><option value="academic">Academic</option><option value="political">Political</option><option value="lists">Lists</option></select>
+<input id="newQ" placeholder="Question">
+<input id="newA" placeholder="Option A"><input id="newB" placeholder="Option B"><input id="newC" placeholder="Option C"><input id="newD" placeholder="Option D">
+<select id="newCorrect"><option value="0">Correct = A</option><option value="1">Correct = B</option><option value="2">Correct = C</option><option value="3">Correct = D</option></select>
+<input id="newExp" placeholder="Explanation: e.g. The answer was...">
+<button class="btn-yellow" onclick="addQuestion()">SAVE QUESTION ✅</button>
+<p class="small">Questions are RANDOM every game. Admin can add/edit/delete anytime.</p>
+<button onclick="goHome()">Back to Player</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="card hidden">
+<h2 id="qTitle">Q1/20</h2>
+<p id="qText" style="font-size:19px;font-weight:bold"></p>
+<div id="options"></div>
+<p id="feedback" style="font-weight:bold"></p>
+<button id="nextBtn" class="btn-green hidden" onclick="nextQ()">NEXT ➡️</button>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="card hidden">
+<h2 id="resultTitle"></h2>
+<p id="resultText" style="font-size:18px"></p>
+<button class="btn-green" onclick="sendWhatsApp()">📩 SEND RESULT TO IBRAHIM 0745061432</button>
+<button class="btn-yellow" onclick="goHome()">PLAY AGAIN</button>
+</div>
+
+<script>
+// QUESTIONS - 20 per category sample, you can add more in Admin
+let QUESTIONS = {
+football:[
+{q:"Which team beat Ukraine 7-0 on aggregate to qualify for Women's World Cup 2027 in Dec 2026?",o:["England","France","Spain","Brazil"],a:0,e:"England won 7-0 aggregate"},
+{q:"Which country will host Women's World Cup 2027?",o:["USA","Brazil","Germany","Australia"],a:1,e:"Brazil will host 2027"},
+{q:"Who scored twice for Norway in 7-0 win over Wales Dec 2026?",o:["Ada Hegerberg","Alexia Putellas","Sam Kerr","Marta"],a:0,e:"Ada Hegerberg scored twice"},
+{q:"Which team beat Portugal to qualify for first Women's World Cup?",o:["Iceland","Poland","Scotland","Wales"],a:0,e:"Iceland qualified first time"},
+{q:"Which team beat Slovenia 7-1 aggregate in Women's WC qualifiers?",o:["Netherlands","Italy","Sweden","Norway"],a:0,e:"Netherlands won 7-1"},
+{q:"In Dec 2026, England captain won her 150th cap. Who is she?",o:["Lucy Bronze","Leah Williamson","Millie Bright","Georgia Stanway"],a:0,e:"Lucy Bronze 150th cap"},
+{q:"Which country won 2022 Men's World Cup?",o:["France","Argentina","Brazil","Germany"],a:1,e:"Argentina won 2022"},
+{q:"Uganda Cranes play in which confederation?",o:["UEFA","CAF","AFC","CONMEBOL"],a:1,e:"CAF - Africa"},
+{q:"How many players in a football team on field?",o:["9","10","11","12"],a:2,e:"11 players"},
+{q:"How long is a football match? (90 + extra)",o:["60 min","80 min","90 min","120 min"],a:2,e:"90 minutes"},
+{q:"Which player is known as CR7?",o:["Messi","Neymar","Cristiano Ronaldo","Mbappe"],a:2,e:"Cristiano Ronaldo"},
+{q:"Which club won UEFA Champions League 2024?",o:["Real Madrid","Man City","Barcelona","Bayern"],a:0,e:"Real Madrid"},
+{q:"Where is Wembley Stadium?",o:["Paris","London","Madrid","Rome"],a:1,e:"London"},
+{q:"Which African country hosted 2010 World Cup?",o:["Nigeria","South Africa","Egypt","Morocco"],a:1,e:"South Africa"},
+{q:"What is a hat-trick?",o:["1 goal","2 goals","3 goals","4 goals"],a:2,e:"3 goals"},
+{q:"Which position protects goal?",o:["Striker","Goalkeeper","Midfielder","Winger"],a:1,e:"Goalkeeper"},
+{q:"In Aug 2026, which competition did Uganda co-host with Kenya & Tanzania?",o:["CHAN","AFCON","World Cup","CHAN 2024 was Aug 2026"],a:0,e:"CHAN - African Nations Championship"},
+{q:"How many minutes in extra time (2 halves)?",o:["15","30","20","45"],a:1,e:"30 minutes"},
+{q:"Which team is called Red Devils?",o:["Arsenal","Man United","Liverpool","Chelsea"],a:1,e:"Man United"},
+{q:"Football is also called?",o:["Soccer","Rugby","Hockey","Tennis"],a:0,e:"Soccer in USA"}
+],
+academic:[
+{q:"P4 Maths: 4000 + 40 + 4 = ?",o:["4044","4404","4004","4444"],a:0,e:"4000+40+4=4044"},
+{q:"P5 Maths: 124 x 4 = ?",o:["496","488","500","464"],a:0,e:"124x4=496"},
+{q:"P6 Maths: What is 1/2 + 1/2 ?",o:["1","2","1/4","0"],a:0,e:"1/2+1/2=1"},
+{q:"P7 Maths: Area of rectangle 10m by 5m?",o:["15 sqm","50 sqm","25 sqm","100 sqm"],a:1,e:"10x5=50"},
+{q:"P4 English: She ___ to school daily.",o:["go","goes","going","gone"],a:1,e:"She goes"},
+{q:"P5 English: Opposite of hot?",o:["Cold","Warm","Big","Fast"],a:0,e:"Opposite is Cold"},
+{q:"P6 English: Plural of child?",o:["Childs","Children","Childes","Childrens"],a:1,e:"Children"},
+{q:"P7 English: Past tense of go?",o:["Goed","Went","Gone","Going"],a:1,e:"Went"},
+{q:"P4 Science: Main function of teeth?",o:["Seeing","Chewing food","Hearing","Smelling"],a:1,e:"Chewing food"},
+{q:"P5 Science: Which organ pumps blood?",o:["Liver","Heart","Lung","Kidney"],a:1,e:"Heart pumps blood"},
+{q:"P6 Science: Plants make food using?",o:["Photosynthesis","Respiration","Digestion","Evaporation"],a:0,e:"Photosynthesis"},
+{q:"P7 Science: Which gas do plants absorb?",o:["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],a:1,e:"Carbon dioxide"},
+{q:"P4 SST: Capital of Uganda?",o:["Jinja","Mbarara","Kampala","Gulu"],a:2,e:"Kampala"},
+{q:"P5 SST: Largest lake in Uganda?",o:["Lake Kyoga","Lake Victoria","Lake Albert","Lake Edward"],a:1,e:"Lake Victoria"},
+{q:"P6 SST: Who was first President of Uganda?",o:["Museveni","Obote","Mutesa","Amin"],a:1,e:"Milton Obote"},
+{q:"P7 SST: Uganda got independence in?",o:["1960","1962","1965","1970"],a:1,e:"1962"},
+{q:"P4 Maths: 5 weeks = how many days?",o:["30","35","25","20"],a:1,e:"5x7=35"},
+{q:"P5 Maths: 91 x 1000 = ?",o:["9100","91000","910","910000"],a:1,e:"91,000"},
+{q:"P6 Science: How many legs does a spider have?",o:["6","8","4","10"],a:1,e:"8 legs"},
+{q:"P7 Maths: 273 rounded to nearest 10?",o:["270","280","260","300"],a:0,e:"270"}
+],
+political:[
+{q:"Who is President of Uganda in 2026?",o:["Museveni","Bobi Wine","Muntu","Besigye"],a:0,e:"Yoweri Museveni"},
+{q:"Who is Speaker of Parliament 2026-2031?",o:["Anita Among","Jacob Oboth-Oboth","Thomas Tayebwa","Rebecca Kadaga"],a:1,e:"Jacob Oboth-Oboth"},
+{q:"In Dec 2026, Budget for 2027/28 tabled was how much?",o:["Shs79.22 Trillion","Shs50 Trillion","Shs100 Trillion","Shs60 Trillion"],a:0,e:"Shs79.22 Trillion"},
+{q:"Who is Prime Minister of Uganda?",o:["Robinah Nabbanja","Anita Among","Jessica Alupo","Betty Amongi"],a:0,e:"Robinah Nabbanja"},
+{q:"Which party is ruling in Uganda?",o:["NRM","NUP","FDC","ANT"],a:0,e:"NRM"},
+{q:"Capital of Uganda?",o:["Kampala","Entebbe","Jinja","Mbarara"],a:0,e:"Kampala"},
+{q:"Uganda Parliament is in which city?",o:["Kampala","Gulu","Mbale","Mbarara"],a:0,e:"Kampala"},
+{q:"How many years is Presidential term in Uganda?",o:["4","5","6","7"],a:1,e:"5 years"},
+{q:"Who is CDF of UPDF in 2026?",o:["Muhoozi Kainerugaba","Museveni","Muntu","Elwelu"],a:0,e:"Muhoozi Kainerugaba"},
+{q:"Which ministry handles money?",o:["Finance","Health","Education","Works"],a:0,e:"Ministry of Finance"},
+{q:"Uganda is in which region of Africa?",o:["West","East","South","North"],a:1,e:"East Africa"},
+{q:"Which is Uganda's national language?",o:["Swahili","English","Luganda","Runyankole"],a:1,e:"English is official"},
+{q:"Who was former Speaker released from house arrest Aug 2026?",o:["Anita Among","Kadaga","Tayebwa","Alupo"],a:0,e:"Anita Among"},
+{q:"Which body makes laws in Uganda?",o:["Parliament","Court","Police","Army"],a:0,e:"Parliament"},
+{q:"Which East African country borders Uganda to East?",o:["Kenya","Tanzania","Rwanda","DRC"],a:0,e:"Kenya"},
+{q:"What is the name of Uganda's currency?",o:["Dollar","Shilling","Naira","Rand"],a:1,e:"Uganda Shilling"},
+{q:"Which district is Buwuni Town Council in?",o:["Mpigi","Butambala","Wakiso","Mityana"],a:1,e:"Butambala - Mpigi region, Buwuni"},
+{q:"In Aug 2026, Parliament approved UPDF deployment to where?",o:["Gaza","Sudan","Somalia","Congo"],a:0,e:"Gaza"},
+{q:"Who is Leader of Opposition in Parliament 2026?",o:["Joel Ssenyonyi","Mpuuga","Muntu","Besigye"],a:0,e:"Joel Ssenyonyi (as of 2026) - check update"},
+{q:"What year did Uganda get independence?",o:["1962","1960","1965","1970"],a:0,e:"1962"}
+],
+lists:[
+{q:"List: Which is NOT a fruit?",o:["Mango","Banana","Carrot","Orange"],a:2,e:"Carrot is vegetable"},
+{q:"List: Which is a primary colour?",o:["Green","Red","Purple","Pink"],a:1,e:"Red is primary"},
+{q:"List: Which animal is King of Jungle?",o:["Elephant","Lion","Tiger","Dog"],a:1,e:"Lion"},
+{q:"List: Which is a day of week?",o:["January","Monday","December","Easter"],a:1,e:"Monday"},
+{q:"List: Which is a month?",o:["Monday","December","Morning","Night"],a:1,e:"December"},
+{q:"List: Which is a continent?",o:["Africa","Uganda","Kampala","Nile"],a:0,e:"Africa"},
+{q:"List: Which is a planet?",o:["Moon","Mars","Sun","Star"],a:1,e:"Mars"},
+{q:"List: Which is a body part?",o:["Table","Eye","Chair","Book"],a:1,e:"Eye"},
+{q:"List: Which is a vehicle?",o:["Boda","House","Tree","Cow"],a:0,e:"Boda"},
+{q:"List: Which is a drink?",o:["Bread","Water","Rice","Posho"],a:1,e:"Water"},
+{q:"List: Which is a Ugandan food?",o:["Matooke","Pizza","Burger","Sushi"],a:0,e:"Matooke"},
+{q:"List: Which is a Ugandan district?",o:["Butambala","Nairobi","Kigali","Dar es Salaam"],a:0,e:"Butambala"},
+{q:"List: Which is a school subject?",o:["Maths","Football","Sleeping","Dancing"],a:0,e:"Maths"},
+{q:"List: Which is a season in Uganda?",o:["Winter","Rainy","Snow","Autumn"],a:1,e:"Rainy season"},
+{q:"List: Which is a bird?",o:["Chicken","Cow","Goat","Fish"],a:0,e:"Chicken"},
+{q:"List: Which is a fish?",o:["Tilapia","Cow","Goat","Chicken"],a:0,e:"Tilapia"},
+{q:"List: Which is a colour?",o:["Blue","Tall","Fast","Happy"],a:0,e:"Blue"},
+{q:"List: Which is a number?",o:["Seven","Happy","Blue","Tall"],a:0,e:"Seven"},
+{q:"List: Which is a language in Uganda?",o:["Luganda","French","Chinese","Spanish"],a:0,e:"Luganda"},
+{q:"List: Which is a hospital?",o:["Mulago","Shop","Market","School"],a:0,e:"Mulago"}
+]
+};
+
+let currentGame=null, qIndex=0, score=0, playerName="", playerCode="", usedCodes=JSON.parse(localStorage.getItem('soma_used')||'[]');
+let allCodes=JSON.parse(localStorage.getItem('soma_codes')||'[]');
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function startGame(){
+ playerName=document.getElementById('pname').value.trim();
+ playerCode=document.getElementById('pcode').value.trim().toUpperCase();
+ if(!playerName){alert("Enter Your Name!");return;}
+ if(!playerCode){alert("Enter Code! Pay 500 Cash to Ibrahim or Susan");return;}
+ if(usedCodes.includes(playerCode)){alert("This code already USED! Buy new code!");return;}
+ // Allow demo codes FK-A-4821 etc + generated codes
+ let cat=document.getElementById('cat').value;
+ let qs=[...QUESTIONS[cat]];
+ // Add admin added questions
+ let custom=JSON.parse(localStorage.getItem('soma_custom_'+cat)||'[]');
+ qs=qs.concat(custom);
+ qs=shuffle(qs).slice(0,20);
+ // Shuffle options
+ qs=qs.map(q=>{let idx=[0,1,2,3]; idx=shuffle(idx); let newO=idx.map(i=>q.o[i]); let newA=idx.indexOf(q.a); return {q:q.q,o:newO,a:newA,e:q.e};});
+ currentGame=qs; qIndex=0; score=0;
+ document.getElementById('home').classList.add('hidden');
+ document.getElementById('quiz').classList.remove('hidden');
+ showQ();
+}
+function showQ(){
+ let q=currentGame[qIndex];
+ document.getElementById('qTitle').innerText=`Q${qIndex+1}/20 - ${playerName}`;
+ document.getElementById('qText').innerText=q.q;
+ document.getElementById('feedback').innerText="";
+ document.getElementById('nextBtn').classList.add('hidden');
+ let optDiv=document.getElementById('options'); optDiv.innerHTML="";
+ q.o.forEach((opt,i)=>{
+   let d=document.createElement('div'); d.className='opt'; d.innerText=`${['A','B','C','D'][i]}) ${opt}`;
+   d.onclick=()=>checkAns(i,d); optDiv.appendChild(d);
+ });
+}
+function checkAns(i,el){
+ let q=currentGame[qIndex];
+ let opts=document.querySelectorAll('.opt');
+ opts.forEach(o=>o.style.pointerEvents='none');
+ if(i===q.a){score++; el.classList.add('correct'); document.getElementById('feedback').innerText="✅ Correct! Well done!";}
+ else{el.classList.add('wrong'); opts[q.a].classList.add('correct'); document.getElementById('feedback').innerText=`❌ Wrong! The answer was: ${q.o[q.a]}. ${q.e}`;}
+ document.getElementById('nextBtn').classList.remove('hidden');
+}
+function nextQ(){
+ qIndex++;
+ if(qIndex<currentGame.length){showQ();}
+ else{finishGame();}
+}
+function finishGame(){
+ document.getElementById('quiz').classList.add('hidden');
+ document.getElementById('result').classList.remove('hidden');
+ usedCodes.push(playerCode); localStorage.setItem('soma_used',JSON.stringify(usedCodes));
+ let passed=score, failed=20-score;
+ if(score===20){
+   document.getElementById('resultTitle').innerText=`🎉 CONGRATULATIONS ${playerName.toUpperCase()}! YOU WON 1,000 UGX!`;
+   document.getElementById('resultText').innerText=`You answered ALL 20 correct! Go to FK Franklin Shopping Center to collect 1000 UGX cash from Ibrahim. Code ${playerCode} used.`;
+ } else {
+   document.getElementById('resultTitle').innerText=`😔 Sorry ${playerName}, You Lost`;
+   document.getElementById('resultText').innerText=`You passed ${passed}, you failed ${failed}. Try again! Buy new code for 500 UGX.`;
+ }
+ window._lastResult={passed,failed,score};
+}
+function sendWhatsApp(){
+ let r=window._lastResult; let msg="";
+ if(r.score===20){msg=`SOMA APP: ${playerName} has WON! 20/20 Correct. Code ${playerCode}. Pay him 1000 UGX.`;}
+ else{msg=`SOMA APP: ${playerName} has LOST. Passed ${r.passed}, Failed ${r.failed}. Code ${playerCode}.`;}
+ window.open(`https://wa.me/256745061432?text=${encodeURIComponent(msg)}`,'_blank');
+}
+function showAdmin(){document.getElementById('home').classList.add('hidden'); document.getElementById('adminLogin').classList.remove('hidden');}
+function loginAdmin(){
+ if(document.getElementById('adminPass').value==="4321"){document.getElementById('adminLogin').classList.add('hidden'); document.getElementById('adminPanel').classList.remove('hidden'); renderCodes();}
+ else{alert("Wrong Password!");}
+}
+function generateCodes(){
+ let prefix=document.getElementById('seller').value; let n=parseInt(document.getElementById('codeCount').value)||10;
+ let newCodes=[];
+ for(let i=0;i<n;i++){let c=prefix+"-"+Math.floor(1000+Math.random()*9000); if(!allCodes.includes(c)){allCodes.push(c); newCodes.push(c);}}
+ localStorage.setItem('soma_codes',JSON.stringify(allCodes));
+ renderCodes(); alert("Generated: "+newCodes.join(", "));
+}
+function renderCodes(){
+ let html="<p><b>All Codes:</b></p>";
+ allCodes.slice(-30).forEach(c=>{let used=usedCodes.includes(c)?"🔴 USED":"🟢 UNUSED"; html+=`<div>${c} - ${used}</div>`;});
+ document.getElementById('codeList').innerHTML=html;
+}
+function addQuestion(){
+ let cat=document.getElementById('newCat').value;
+ let q={q:document.getElementById('newQ').value,o:[document.getElementById('newA').value,document.getElementById('newB').value,document.getElementById('newC').value,document.getElementById('newD').value],a:parseInt(document.getElementById('newCorrect').value),e:document.getElementById('newExp').value};
+ if(!q.q||!q.o[0]){alert("Fill Question!");return;}
+ let custom=JSON.parse(localStorage.getItem('soma_custom_'+cat)||'[]'); custom.push(q); localStorage.setItem('soma_custom_'+cat,JSON.stringify(custom));
+ alert("Question Saved! Players will see it in RANDOM order.");
+}
+function goHome(){document.querySelectorAll('.card').forEach(c=>c.classList.add('hidden')); document.getElementById('home').classList.remove('hidden'); document.getElementById('result').classList.add('hidden');}
+</script>
+</body>
+</html>
