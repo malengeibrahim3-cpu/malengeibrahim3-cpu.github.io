@@ -1,48 +1,110 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<link rel="manifest" href="manifest.json">
-  <title>Malenge Ibrahim - My Website</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frankline Shop</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#ff6b00">
 <style>
-body {
-  background-color: lightblue;
-  text-align: center;
-  font-family: Arial;
-}
-h1 {
-  color: blue;
-}
-p {
-  color: black;
-  font-size: 20px;
-}
-button {
-  background-color: blue;
-  color: white;
-  padding: 12px 20px;
-  font-size: 18px;
-  border: none;
-  border-radius: 10px;
-}
+body{font-family:Arial,sans-serif;margin:0;background:#f4f4f4;padding-bottom:100px}
+.header{background:#ff6b00;color:white;padding:18px 12px;text-align:center}
+.header h1{margin:0;font-size:30px}
+.top-info{background:white;margin:12px;padding:14px;border-radius:12px;text-align:center}
+.top-info a{color:#075E54;text-decoration:none;font-weight:bold;display:block;margin:3px}
+.cat{background:#222;color:white;padding:9px 12px;margin:14px 12px 0;border-radius:10px}
+.item{background:white;margin:8px 12px;padding:12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+.price{color:#ff6b00;font-weight:bold}
+button.add{background:#ff6b00;color:white;border:none;padding:8px 12px;border-radius:8px;font-weight:bold}
+button.del{background:#ff4444;color:white;border:none;padding:5px 8px;border-radius:6px;margin-left:5px}
+.cart-bar{position:fixed;bottom:0;left:0;right:0;background:#222;color:white;padding:10px;text-align:center}
+.cart-bar button{background:#25D366;color:white;border:none;padding:10px 16px;border-radius:10px;font-weight:bold;font-size:15px;margin-top:4px}
+.admin-box{background:#fff3cd;margin:12px;padding:15px;border-radius:12px;display:none}
+.admin-box input,.admin-box select{width:95%;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #ccc}
+.admin-box button{background:#222;color:white;padding:10px 15px;border:none;border-radius:8px;font-weight:bold}
 </style>
 </head>
 <body>
-
-<h1>Hello, My Name Is MALENGE IBRAHIM</h1>
-<p>I am a student learning Web Development.</p>
-<p>I want to become a Web Developer and Cyber Security Expert.</p>
-
-<button onclick="sayHello()">Click Me</button>
-
+<div class="header">
+<h1>🛍️ FRANKLINE SHOP</h1>
+<p><b>Welcome My Boss!</b><br>Select Your Choice and Order an Item Online</p>
+<button onclick="openAdmin()" style="background:white;color:#ff6b00;border:none;padding:6px 12px;border-radius:20px;font-weight:bold;margin-top:8px">⚙️ Admin</button>
+<p id="adminWelcome" style="font-size:13px;margin:5px 0 0"></p>
+</div>
+<div class="top-info">
+<b>📍 OUR LOCATION</b><br>Nankonkolo Village, Nankonkolo Parish<br>Buwuni Town Council, Bugiri District<br>Along Jinja - Malaba Highway<br><br>
+<b>📞 FOR MORE INFORMATION CONTACT:</b>
+<a href="tel:+256701265894">📱 +256 701 265 894</a>
+<a href="tel:+256754780990">📱 +256 754 780 990</a>
+<a href="tel:+256777696646">📱 +256 777 696 646</a>
+<a href="https://wa.me/256701265894">💬 WhatsApp Us Now</a>
+</div>
+<div id="adminBox" class="admin-box">
+<h3>⚙️ Admin Panel</h3>
+<p id="whoIsAdmin"></p>
+<label><input type="checkbox" id="editMode" onchange="render()"> ✅ Show Delete Buttons</label>
+<hr>
+<h4>➕ Add New Product</h4>
+<input id="newName" placeholder="Product Name e.g. Soda">
+<input id="newPrice" type="number" placeholder="Price e.g. 2000">
+<select id="newCat"><option>COSMETICS</option><option>TOOTHPASTE</option><option>SOAP</option><option>SCHOLASTIC MATERIALS</option><option>MAKE UP ITEMS</option><option>SHOES</option><option>LADIES INPUTS</option><option>MEN INPUTS</option><option>SALOON CARE</option><option>OTHER</option></select>
+<button onclick="addProduct()">Add Product ✅</button>
+<button onclick="resetShop()" style="background:#ff4444;margin-top:8px">Reset to Original List</button>
+<button onclick="closeAdmin()" style="background:#999;margin-top:8px">Close Admin</button>
+</div>
+<div style="text-align:center;padding:0 12px">
+<input id="search" oninput="render()" placeholder="🔍 Search product..." style="width:95%;padding:11px;border-radius:10px;border:1px solid #ccc">
+</div>
+<div id="shopList"></div>
+<div class="cart-bar">
+<span id="cartText">🛒 Cart: 0 items - Total: 0 UGX</span><br>
+<button onclick="order()">ORDER NOW ON WHATSAPP ✅</button>
+</div>
 <script>
-function sayHello() {
-  alert("Hello Malenge Ibrahim! Welcome to JavaScript!");
+let defaultProducts = [
+{name:"Victor",price:5000,cat:"COSMETICS"},{name:"Glow",price:4000,cat:"COSMETICS"},{name:"Vaseline",price:5000,cat:"COSMETICS"},{name:"Vaseline Lotion",price:8500,cat:"COSMETICS"},{name:"Movit Baby Jelly",price:5000,cat:"COSMETICS"},{name:"Powder Movit",price:1500,cat:"COSMETICS"},{name:"Nightrose",price:3000,cat:"COSMETICS"},
+{name:"Herbal Toothpaste",price:2000,cat:"TOOTHPASTE"},{name:"Freshup",price:1800,cat:"TOOTHPASTE"},{name:"Delident",price:1800,cat:"TOOTHPASTE"},
+{name:"Geisha",price:4000,cat:"SOAP"},{name:"Wandaz",price:3500,cat:"SOAP"},{name:"Musawo Soap",price:1500,cat:"SOAP"},{name:"Baby Soap",price:4000,cat:"SOAP"},
+{name:"96 Page Books - Dozen",price:12000,cat:"SCHOLASTIC MATERIALS"},{name:"Pen",price:500,cat:"SCHOLASTIC MATERIALS"},{name:"Pencil",price:2000,cat:"SCHOLASTIC MATERIALS"},{name:"Counter Book",price:6000,cat:"SCHOLASTIC MATERIALS"},{name:"Rubbers",price:500,cat:"SCHOLASTIC MATERIALS"},{name:"Long Ruler",price:1000,cat:"SCHOLASTIC MATERIALS"},
+{name:"Lipstick",price:1000,cat:"MAKE UP ITEMS"},{name:"Eye Pencil",price:1000,cat:"MAKE UP ITEMS"},{name:"Cutex (Inner)",price:4000,cat:"MAKE UP ITEMS"},{name:"Braids",price:2500,cat:"MAKE UP ITEMS"},{name:"Teats",price:1000,cat:"MAKE UP ITEMS"},
+{name:"Bidco (Adults)",price:10000,cat:"SHOES"},{name:"Bidco (Children)",price:5000,cat:"SHOES"},
+{name:"Patra",price:2500,cat:"LADIES INPUTS"},{name:"Knickers Adults",price:4000,cat:"LADIES INPUTS"},{name:"Knickers Children",price:1500,cat:"LADIES INPUTS"},{name:"Half Pent",price:3000,cat:"LADIES INPUTS"},
+{name:"Vests",price:5000,cat:"MEN INPUTS"},{name:"Boxer",price:5000,cat:"MEN INPUTS"},
+{name:"Hair Dressing (Ladies)",price:10000,cat:"SALOON CARE"},{name:"Hair Shaving",price:2000,cat:"SALOON CARE"},{name:"Treatment",price:5000,cat:"SALOON CARE"}
+];
+let products = JSON.parse(localStorage.getItem('frankline_products') || 'null') || defaultProducts;
+function save(){ localStorage.setItem('frankline_products', JSON.stringify(products)); }
+function render(){
+  let q = document.getElementById('search').value.toLowerCase();
+  let edit = document.getElementById('editMode') ? document.getElementById('editMode').checked : false;
+  let html = "";
+  let cats = [...new Set(products.map(p=>p.cat))];
+  cats.forEach(cat=>{
+    let items = products.filter(p=>p.cat===cat && p.name.toLowerCase().includes(q));
+    if(items.length==0) return;
+    html += `<div class="cat">${cat}</div>`;
+    items.forEach(p=>{
+      let idx = products.indexOf(p);
+      html += `<div class="item"><span><b>${p.name}</b></span><span><span class="price">${p.price.toLocaleString()} UGX</span> <button class="add" onclick="addToCart('${p.name.replace(/'/g,"")}',${p.price})">+ Add</button> ${edit?`<button class="del" onclick="deleteProduct(${idx})">❌</button>`:''}</span></div>`;
+    });
+  });
+  document.getElementById('shopList').innerHTML = html;
 }
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
+function openAdmin(){
+  let pass = prompt("Enter Admin Password:");
+  if(pass==="0987"){ document.getElementById('adminBox').style.display='block'; document.getElementById('whoIsAdmin').innerText="Logged in as: ADMIN 1 - Boss (0987)"; document.getElementById('adminWelcome').innerText="Welcome Admin 1 - Boss"; window.scrollTo(0,0); }
+  else if(pass==="1357"){ document.getElementById('adminBox').style.display='block'; document.getElementById('whoIsAdmin').innerText="Logged in as: ADMIN 2 - Partner (1357)"; document.getElementById('adminWelcome').innerText="Welcome Admin 2 - Partner"; window.scrollTo(0,0); }
+  else { alert("Wrong password!"); }
 }
+function closeAdmin(){ document.getElementById('adminBox').style.display='none'; document.getElementById('editMode').checked=false; document.getElementById('adminWelcome').innerText=""; render(); }
+function addProduct(){ let n=document.getElementById('newName').value.trim(); let pr=parseInt(document.getElementById('newPrice').value); let c=document.getElementById('newCat').value; if(!n||!pr){ alert("Please enter name and price"); return; } products.push({name:n,price:pr,cat:c}); save(); render(); document.getElementById('newName').value=""; document.getElementById('newPrice').value=""; alert(n+" added!"); }
+function deleteProduct(i){ if(confirm("Delete "+products[i].name+" ?")){ products.splice(i,1); save(); render(); } }
+function resetShop(){ if(confirm("Reset to original list?")){ products=[...defaultProducts]; save(); render(); } }
+let cart=[]; let total=0;
+function addToCart(name,price){ cart.push(name+" - "+price+" UGX"); total+=price; document.getElementById('cartText').innerText="🛒 Cart: "+cart.length+" items - Total: "+total.toLocaleString()+" UGX"; alert(name+" added!"); }
+function order(){ if(cart.length==0){ alert("Please add an item first, My Boss!"); return; } let msg="Hello Frankline Shop! I want to order:%0A%0A"+cart.join("%0A")+"%0A%0ATotal: "+total.toLocaleString()+" UGX%0AMy Name:%0AMy Location:"; window.open("https://wa.me/256701265894?text="+msg,"_blank"); }
+render();
 </script>
 </body>
 </html>
