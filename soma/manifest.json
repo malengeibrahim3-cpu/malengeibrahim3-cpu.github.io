@@ -7,7 +7,7 @@
   "theme_color": "#ffc800",
   "icons": [
     {
-      "src": "icon.png",
+      "src": "soma-icon.png",
       "sizes": "512x512",
       "type": "image/png"
     }
